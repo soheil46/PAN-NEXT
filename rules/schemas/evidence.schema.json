@@ -253,8 +253,9 @@
         "required": ["evidence_type"]
       },
       "then": {
-        "required": ["specimen", "collection_method"]
+  "properties": {
+    "specimen": {},
+    "collection_method": {}
+  },
+  "required": ["specimen", "collection_method"]
       }
-    }
-  ]
-}
