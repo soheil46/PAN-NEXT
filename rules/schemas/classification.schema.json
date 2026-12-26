@@ -348,6 +348,7 @@
     {
       "if": {
         "properties": {
+          "type": "object",
           "classification_status": {
             "const": "surgeon_confirmed"
           }
