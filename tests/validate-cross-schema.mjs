@@ -4,7 +4,9 @@ import assert from "node:assert/strict";
 function collectConditionEvidenceIds(condition, result = []) {
   if (!condition || typeof condition !== "object") return result;
 
-  if (condition.evidence_id) result.push(condition.evidence_id);
+  if (condition.evidence_id) {
+    result.push(condition.evidence_id);
+  }
 
   for (const key of ["all", "any"]) {
     if (Array.isArray(condition[key])) {
@@ -42,17 +44,77 @@ function validateBundle(bundle) {
   const episodes = new Map(
     bundle.episodes.map(item => [item.episode_id, item])
   );
+
   const frameworks = new Map(
     bundle.frameworks.map(item => [item.framework_id, item])
   );
+
   const rules = new Map(
     bundle.rules.map(item => [item.rule_id, item])
   );
+
   const evidence = new Map(
     bundle.evidence.map(item => [item.evidence_id, item])
   );
 
-  // Rule-to-framework and rule-to-evidence relationships
+  // Detect duplicate identifiers before relying on Map lookups.
+  function checkDuplicates(items, key, label) {
+    const seen = new Set();
+
+    for (const item of items) {
+      if (seen.has(item[key])) {
+        errors.push(`Duplicate ${label}: ${item[key]}`);
+      }
+      seen.add(item[key]);
+    }
+  }
+
+  checkDuplicates(bundle.episodes, "episode_id", "episode ID");
+  checkDuplicates(bundle.frameworks, "framework_id", "framework ID");
+  checkDuplicates(bundle.rules, "rule_id", "rule ID");
+  checkDuplicates(bundle.evidence, "evidence_id", "evidence ID");
+  checkDuplicates(
+    bundle.classifications,
+    "classification_id",
+    "classification ID"
+  );
+
+  // Validate evidence state semantics.
+  const knownStatuses = [
+    "known_positive",
+    "known_negative",
+    "known_value"
+  ];
+
+  const emptyStatuses = [
+    "unknown",
+    "not_assessed",
+    "not_applicable",
+    "not_obtainable",
+    "pending"
+  ];
+
+  for (const item of bundle.evidence) {
+    const hasValue = Object.prototype.hasOwnProperty.call(item, "value");
+
+    if (knownStatuses.includes(item.data_status) && !hasValue) {
+      errors.push(
+        `Evidence ${item.evidence_id}: known status requires a value`
+      );
+    }
+
+    if (
+      emptyStatuses.includes(item.data_status) &&
+      hasValue &&
+      item.value !== null
+    ) {
+      errors.push(
+        `Evidence ${item.evidence_id}: ${item.data_status} must not contain a value`
+      );
+    }
+  }
+
+  // Rule-to-framework and rule-to-evidence relationships.
   for (const rule of bundle.rules) {
     const framework = frameworks.get(rule.framework_id);
 
@@ -63,24 +125,51 @@ function validateBundle(bundle) {
 
     for (const joint of rule.applicable_joints) {
       if (!framework.applicable_joints.includes(joint)) {
-        errors.push(`Rule ${rule.rule_id}: joint not covered by framework`);
+        errors.push(
+          `Rule ${rule.rule_id}: joint not covered by framework`
+        );
       }
     }
 
     for (const implant of rule.applicable_implant_types) {
       if (!framework.applicable_implant_types.includes(implant)) {
-        errors.push(`Rule ${rule.rule_id}: implant not covered by framework`);
+        errors.push(
+          `Rule ${rule.rule_id}: implant not covered by framework`
+        );
       }
     }
 
     for (const evidenceId of collectConditionEvidenceIds(rule.condition)) {
-      if (!evidence.has(evidenceId)) {
-        errors.push(`Rule ${rule.rule_id}: evidence ${evidenceId} not found`);
+      const item = evidence.get(evidenceId);
+
+      if (!item) {
+        errors.push(
+          `Rule ${rule.rule_id}: evidence ${evidenceId} not found`
+        );
+        continue;
+      }
+
+      if (!rule.applicable_joints.includes(item.joint)) {
+        errors.push(
+          `Rule ${rule.rule_id}: evidence joint mismatch`
+        );
+      }
+
+      if (!rule.applicable_implant_types.includes(item.implant_type)) {
+        errors.push(
+          `Rule ${rule.rule_id}: evidence implant mismatch`
+        );
+      }
+
+      if (!rule.clinical_stage.includes(item.clinical_stage)) {
+        errors.push(
+          `Rule ${rule.rule_id}: evidence clinical stage mismatch`
+        );
       }
     }
   }
 
-  // Classification-to-episode and evidence relationships
+  // Classification-to-episode and evidence relationships.
   for (const classification of bundle.classifications) {
     const episode = episodes.get(classification.episode_id);
 
@@ -118,7 +207,9 @@ function validateBundle(bundle) {
 
       if (
         !framework.applicable_joints.includes(classification.joint) ||
-        !framework.applicable_implant_types.includes(classification.implant_type)
+        !framework.applicable_implant_types.includes(
+          classification.implant_type
+        )
       ) {
         errors.push(
           `Classification ${classification.classification_id}: framework applicability mismatch`
@@ -168,12 +259,14 @@ function validateBundle(bundle) {
     }
   }
 
-  // Audit snapshot: preserve the exact versions used
+  // Audit snapshot: preserve exact framework and rule versions.
   for (const snapshot of bundle.audit_snapshots ?? []) {
     const framework = frameworks.get(snapshot.framework_id);
 
     if (!framework) {
-      errors.push(`Audit snapshot: framework ${snapshot.framework_id} not found`);
+      errors.push(
+        `Audit snapshot: framework ${snapshot.framework_id} not found`
+      );
     } else {
       if (snapshot.framework_version !== framework.framework_version) {
         errors.push("Audit snapshot: framework version mismatch");
@@ -188,16 +281,22 @@ function validateBundle(bundle) {
       const rule = rules.get(reference.rule_id);
 
       if (!rule) {
-        errors.push(`Audit snapshot: rule ${reference.rule_id} not found`);
+        errors.push(
+          `Audit snapshot: rule ${reference.rule_id} not found`
+        );
         continue;
       }
 
       if (reference.rule_version !== rule.rule_version) {
-        errors.push(`Audit snapshot: rule ${reference.rule_id} version mismatch`);
+        errors.push(
+          `Audit snapshot: rule ${reference.rule_id} version mismatch`
+        );
       }
 
       if (rule.status === "deprecated") {
-        errors.push(`Audit snapshot: deprecated rule ${reference.rule_id} used`);
+        errors.push(
+          `Audit snapshot: deprecated rule ${reference.rule_id} used`
+        );
       }
     }
   }
@@ -205,7 +304,7 @@ function validateBundle(bundle) {
   return errors;
 }
 
-// Minimal synthetic test data.
+// Synthetic test data.
 // These values test software relationships, not clinical thresholds.
 function createBundle() {
   return {
@@ -239,9 +338,13 @@ function createBundle() {
         framework_id: "FW-KNEE",
         applicable_joints: ["knee"],
         applicable_implant_types: ["TKA"],
+        clinical_stage: ["preoperative"],
         condition: {
           all: [
-            { evidence_id: "EV-1", operator: "exists" }
+            {
+              evidence_id: "EV-1",
+              operator: "exists"
+            }
           ]
         },
         status: "production_approved"
@@ -257,6 +360,33 @@ function createBundle() {
         clinical_stage: "preoperative",
         data_status: "known_positive",
         value: "test"
+      },
+      {
+        evidence_id: "EV-UNKNOWN",
+        episode_id: "EP-1",
+        joint: "knee",
+        implant_type: "TKA",
+        clinical_stage: "preoperative",
+        data_status: "unknown",
+        value: null
+      },
+      {
+        evidence_id: "EV-NOT-ASSESSED",
+        episode_id: "EP-1",
+        joint: "knee",
+        implant_type: "TKA",
+        clinical_stage: "preoperative",
+        data_status: "not_assessed",
+        value: null
+      },
+      {
+        evidence_id: "EV-NEGATIVE",
+        episode_id: "EP-1",
+        joint: "knee",
+        implant_type: "TKA",
+        clinical_stage: "preoperative",
+        data_status: "known_negative",
+        value: "negative"
       }
     ],
 
@@ -286,7 +416,10 @@ function createBundle() {
         framework_id: "FW-KNEE",
         framework_version: "1.0.0",
         rule_versions: [
-          { rule_id: "RULE-1", rule_version: "1.2.0" }
+          {
+            rule_id: "RULE-1",
+            rule_version: "1.2.0"
+          }
         ]
       }
     ]
@@ -298,10 +431,15 @@ let failed = 0;
 
 function runTest(name, mutate, shouldPass = false) {
   const bundle = createBundle();
-  if (mutate) mutate(bundle);
+
+  if (mutate) {
+    mutate(bundle);
+  }
 
   const errors = validateBundle(bundle);
-  const success = shouldPass ? errors.length === 0 : errors.length > 0;
+  const success = shouldPass
+    ? errors.length === 0
+    : errors.length > 0;
 
   if (success) {
     passed++;
@@ -325,11 +463,20 @@ runTest("Reject rule with undefined evidence", b => {
   b.rules[0].condition.all[0].evidence_id = "MISSING";
 });
 
+runTest("Reject rule with mismatched evidence joint", b => {
+  b.evidence[0].joint = "hip";
+  b.evidence[0].implant_type = "THA";
+});
+
+runTest("Reject rule with mismatched evidence stage", b => {
+  b.evidence[0].clinical_stage = "intraoperative";
+});
+
 runTest("Reject classification evidence from another episode", b => {
   b.evidence[0].episode_id = "EP-2";
 });
 
-runTest("Reject evidence joint mismatch", b => {
+runTest("Reject classification evidence joint mismatch", b => {
   b.evidence[0].joint = "hip";
   b.evidence[0].implant_type = "THA";
 });
@@ -354,11 +501,37 @@ runTest("Reject rule version mismatch", b => {
   b.audit_snapshots[0].rule_versions[0].rule_version = "9.9.9";
 });
 
-// Unknown, not_assessed and negative must remain distinct.
-const statuses = ["unknown", "not_assessed", "known_negative"];
-assert.equal(new Set(statuses).size, 3);
-passed++;
-console.log("PASS: Data status states remain distinct");
+runTest("Reject duplicate evidence identifiers", b => {
+  b.evidence.push({ ...b.evidence[0] });
+});
+
+runTest("Reject unknown evidence with a non-null value", b => {
+  b.evidence.find(x => x.evidence_id === "EV-UNKNOWN").value = "unexpected";
+});
+
+runTest("Reject not_assessed evidence with a non-null value", b => {
+  b.evidence.find(x => x.evidence_id === "EV-NOT-ASSESSED").value = "unexpected";
+});
+
+runTest("Reject known_negative evidence without a value", b => {
+  delete b.evidence.find(x => x.evidence_id === "EV-NEGATIVE").value;
+});
+
+// Verify that the three states remain separately represented.
+runTest("Preserve unknown, not_assessed and known_negative states", b => {
+  const states = b.evidence
+    .filter(x => x.evidence_id.startsWith("EV-"))
+    .map(x => x.data_status);
+
+  assert.ok(states.includes("unknown"));
+  assert.ok(states.includes("not_assessed"));
+  assert.ok(states.includes("known_negative"));
+
+  assert.equal(
+    new Set(states).size,
+    states.length
+  );
+}, true);
 
 console.log("\n--------------------------------");
 console.log(`Passed: ${passed}`);
