@@ -1,3 +1,4 @@
+
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://pan-next.org/schemas/classification.schema.json",
@@ -12,6 +13,7 @@
     "implant_type",
     "clinical_stage",
     "framework_id",
+    "framework_version",
     "classification_status",
     "candidate_diagnoses",
     "missing_data",
@@ -256,7 +258,8 @@
         }
       }
     },
-    "surgeon_decision": {"type": "object",
+    "surgeon_decision": {
+      "type": "object",
       "additionalProperties": false,
       "required": [
         "decision_status"
@@ -347,7 +350,6 @@
     {
       "if": {
         "properties": {
-          
           "classification_status": {
             "const": "surgeon_confirmed"
           }
@@ -356,7 +358,8 @@
       },
       "then": {
         "properties": {
-          "surgeon_decision": {"type": "object",
+          "surgeon_decision": {
+            "type": "object",
             "properties": {
               "decision_status": {
                 "const": "accepted"
