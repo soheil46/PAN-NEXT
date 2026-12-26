@@ -1,0 +1,245 @@
+{
+"valid": [
+{
+"case": "valid_provisional_classification",
+"data": {
+"classification_id": "TEST_PROVISIONAL_001",
+"episode_id": "TEST_EPISODE_001",
+"joint": "knee",
+"implant_type": "TKA",
+"clinical_stage": "preoperative",
+"framework_id": "TEST_KNEE_TKA",
+"framework_version": "1.0.0",
+"classification_status": "provisional",
+"candidate_diagnoses": [
+{
+"diagnosis_id": "PJI",
+"diagnosis_label": "Periprosthetic joint infection",
+"evidence_for": ["TEST_CRP"],
+"evidence_against": ["TEST_CULTURE"],
+"diagnostic_status": "partially_supported"
+}
+],
+"missing_data": [],
+"conflicts": [],
+"surgeon_decision": {
+"decision_status": "not_reviewed"
+},
+"generated_at": "2026-12-26T08:00:00Z"
+}
+},
+{
+"case": "valid_classification_with_missing_data",
+"data": {
+"classification_id": "TEST_MISSING_001",
+"episode_id": "TEST_EPISODE_002",
+"joint": "hip",
+"implant_type": "THA",
+"clinical_stage": "preoperative",
+"framework_id": "TEST_HIP_THA",
+"classification_status": "insufficient_data",
+"candidate_diagnoses": [],
+"missing_data": [
+{
+"evidence_id": "TEST_SYNOVIAL_WBC",
+"description": "Synovial fluid white blood cell count not available",
+"data_status": "not_assessed",
+"clinical_relevance": "high"
+}
+],
+"conflicts": [],
+"surgeon_decision": {
+"decision_status": "not_reviewed"
+},
+"generated_at": "2026-12-26T08:00:00Z"
+}
+},
+{
+"case": "valid_conflicting_evidence",
+"data": {
+"classification_id": "TEST_CONFLICT_001",
+"episode_id": "TEST_EPISODE_003",
+"joint": "shoulder",
+"implant_type": "RSA",
+"clinical_stage": "preoperative",
+"framework_id": "TEST_SHOULDER_RSA",
+"classification_status": "conflicting_evidence",
+"candidate_diagnoses": [
+{
+"diagnosis_id": "PJI",
+"diagnosis_label": "Periprosthetic joint infection",
+"evidence_for": ["TEST_CRP"],
+"evidence_against": ["TEST_CULTURE"],
+"diagnostic_status": "indeterminate"
+}
+],
+"missing_data": [],
+"conflicts": [
+{
+"conflict_id": "TEST_CONFLICT_001",
+"description": "Inflammatory marker and microbiology findings are discordant",
+"evidence_ids": ["TEST_CRP", "TEST_CULTURE"],
+"resolution_status": "unresolved"
+}
+],
+"surgeon_decision": {
+"decision_status": "not_reviewed"
+},
+"generated_at": "2026-12-26T08:00:00Z"
+}
+},
+{
+"case": "valid_surgeon_confirmed_classification",
+"data": {
+"classification_id": "TEST_CONFIRMED_001",
+"episode_id": "TEST_EPISODE_004",
+"joint": "hip",
+"implant_type": "THA",
+"clinical_stage": "preoperative",
+"framework_id": "TEST_HIP_THA",
+"classification_status": "surgeon_confirmed",
+"candidate_diagnoses": [
+{
+"diagnosis_id": "ASEPTIC_LOOSENING",
+"diagnosis_label": "Aseptic component loosening",
+"evidence_for": ["TEST_RADIOLOGY"],
+"evidence_against": [],
+"diagnostic_status": "supported"
+}
+],
+"missing_data": [],
+"conflicts": [],
+"surgeon_decision": {
+"decision_status": "accepted",
+"selected_diagnoses": ["ASEPTIC_LOOSENING"],
+"surgeon_notes": "Accepted after clinical review",
+"reviewer": "TEST_SURGEON",
+"reviewed_at": "2026-12-26T08:30:00Z"
+},
+"generated_at": "2026-12-26T08:00:00Z"
+}
+}
+],
+"invalid": [
+{
+"case": "invalid_hip_with_RSA",
+"data": {
+"classification_id": "INVALID_JOINT_IMPLANT",
+"episode_id": "TEST_EPISODE_005",
+"joint": "hip",
+"implant_type": "RSA",
+"clinical_stage": "preoperative",
+"framework_id": "TEST_FRAMEWORK",
+"classification_status": "provisional",
+"candidate_diagnoses": [],
+"missing_data": [],
+"conflicts": [],
+"surgeon_decision": {
+"decision_status": "not_reviewed"
+},
+"generated_at": "2026-12-26T08:00:00Z"
+}
+},
+{
+"case": "invalid_surgeon_confirmed_without_acceptance",
+"data": {
+"classification_id": "INVALID_NOT_ACCEPTED",
+"episode_id": "TEST_EPISODE_006",
+"joint": "knee",
+"implant_type": "TKA",
+"clinical_stage": "preoperative",
+"framework_id": "TEST_KNEE_TKA",
+"classification_status": "surgeon_confirmed",
+"candidate_diagnoses": [],
+"missing_data": [],
+"conflicts": [],
+"surgeon_decision": {
+"decision_status": "not_reviewed"
+},
+"generated_at": "2026-12-26T08:00:00Z"
+}
+},
+{
+"case": "invalid_conflict_with_fewer_than_two_evidence_refs",
+"data": {
+"classification_id": "INVALID_CONFLICT_REFS",
+"episode_id": "TEST_EPISODE_007",
+"joint": "hip",
+"implant_type": "THA",
+"clinical_stage": "preoperative",
+"framework_id": "TEST_HIP_THA",
+"classification_status": "conflicting_evidence",
+"candidate_diagnoses": [],
+"missing_data": [],
+"conflicts": [
+{
+"conflict_id": "TEST_CONFLICT",
+"description": "Insufficient evidence references",
+"evidence_ids": ["TEST_ONLY_ONE"],
+"resolution_status": "unresolved"
+}
+],
+"surgeon_decision": {
+"decision_status": "not_reviewed"
+},
+"generated_at": "2026-12-26T08:00:00Z"
+}
+},
+{
+"case": "invalid_missing_episode_id",
+"data": {
+"classification_id": "INVALID_NO_EPISODE",
+"joint": "knee",
+"implant_type": "TKA",
+"clinical_stage": "preoperative",
+"framework_id": "TEST_KNEE_TKA",
+"classification_status": "provisional",
+"candidate_diagnoses": [],
+"missing_data": [],
+"conflicts": [],
+"surgeon_decision": {
+"decision_status": "not_reviewed"
+},
+"generated_at": "2026-12-26T08:00:00Z"
+}
+},
+{
+"case": "invalid_implant_type",
+"data": {
+"classification_id": "INVALID_IMPLANT",
+"episode_id": "TEST_EPISODE_008",
+"joint": "knee",
+"implant_type": "UKA",
+"clinical_stage": "preoperative",
+"framework_id": "TEST_KNEE_TKA",
+"classification_status": "provisional",
+"candidate_diagnoses": [],
+"missing_data": [],
+"conflicts": [],
+"surgeon_decision": {
+"decision_status": "not_reviewed"
+},
+"generated_at": "2026-12-26T08:00:00Z"
+}
+},
+{
+"case": "invalid_unsupported_classification_status",
+"data": {
+"classification_id": "INVALID_STATUS",
+"episode_id": "TEST_EPISODE_009",
+"joint": "shoulder",
+"implant_type": "TSA",
+"clinical_stage": "preoperative",
+"framework_id": "TEST_SHOULDER_TSA",
+"classification_status": "high_probability",
+"candidate_diagnoses": [],
+"missing_data": [],
+"conflicts": [],
+"surgeon_decision": {
+"decision_status": "not_reviewed"
+},
+"generated_at": "2026-12-26T08:00:00Z"
+}
+}
+]
+}
