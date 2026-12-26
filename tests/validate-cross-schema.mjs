@@ -2,9 +2,7 @@
 function collectConditionEvidenceIds(condition, result = []) {
   if (!condition || typeof condition !== "object") return result;
 
-  if (condition.evidence_id) {
-    result.push(condition.evidence_id);
-  }
+  if (condition.evidence_id) result.push(condition.evidence_id);
 
   for (const key of ["all", "any"]) {
     if (Array.isArray(condition[key])) {
@@ -30,9 +28,7 @@ function collectClassificationEvidenceIds(classification) {
   }
 
   for (const item of classification.missing_data ?? []) {
-    if (item.evidence_id) {
-      ids.push(item.evidence_id);
-    }
+    if (item.evidence_id) ids.push(item.evidence_id);
   }
 
   for (const conflict of classification.conflicts ?? []) {
@@ -49,21 +45,10 @@ function collectClassificationEvidenceIds(classification) {
 function validateBundle(bundle) {
   const errors = [];
 
-  const episodes = new Map(
-    bundle.episodes.map(item => [item.episode_id, item])
-  );
-
-  const frameworks = new Map(
-    bundle.frameworks.map(item => [item.framework_id, item])
-  );
-
-  const rules = new Map(
-    bundle.rules.map(item => [item.rule_id, item])
-  );
-
-  const evidence = new Map(
-    bundle.evidence.map(item => [item.evidence_id, item])
-  );
+  const episodes = new Map(bundle.episodes.map(item => [item.episode_id, item]));
+  const frameworks = new Map(bundle.frameworks.map(item => [item.framework_id, item]));
+  const rules = new Map(bundle.rules.map(item => [item.rule_id, item]));
+  const evidence = new Map(bundle.evidence.map(item => [item.evidence_id, item]));
 
   function checkDuplicates(items, key, label) {
     const seen = new Set();
@@ -72,7 +57,6 @@ function validateBundle(bundle) {
       if (seen.has(item[key])) {
         errors.push(`Duplicate ${label}: ${item[key]}`);
       }
-
       seen.add(item[key]);
     }
   }
@@ -81,19 +65,9 @@ function validateBundle(bundle) {
   checkDuplicates(bundle.frameworks, "framework_id", "framework ID");
   checkDuplicates(bundle.rules, "rule_id", "rule ID");
   checkDuplicates(bundle.evidence, "evidence_id", "evidence ID");
-  checkDuplicates(
-    bundle.classifications,
-    "classification_id",
-    "classification ID"
-  );
+  checkDuplicates(bundle.classifications, "classification_id", "classification ID");
 
-  // Evidence state semantics.
-  const knownStatuses = [
-    "known_positive",
-    "known_negative",
-    "known_value"
-  ];
-
+  const knownStatuses = ["known_positive", "known_negative", "known_value"];
   const emptyStatuses = [
     "unknown",
     "not_assessed",
@@ -106,9 +80,7 @@ function validateBundle(bundle) {
     const hasValue = Object.prototype.hasOwnProperty.call(item, "value");
 
     if (knownStatuses.includes(item.data_status) && !hasValue) {
-      errors.push(
-        `Evidence ${item.evidence_id}: known status requires a value`
-      );
+      errors.push(`Evidence ${item.evidence_id}: known status requires a value`);
     }
 
     if (
@@ -127,9 +99,7 @@ function validateBundle(bundle) {
     const episode = episodes.get(item.episode_id);
 
     if (!episode) {
-      errors.push(
-        `Evidence ${item.evidence_id}: episode ${item.episode_id} not found`
-      );
+      errors.push(`Evidence ${item.evidence_id}: episode ${item.episode_id} not found`);
       continue;
     }
 
@@ -137,9 +107,7 @@ function validateBundle(bundle) {
       item.joint !== episode.joint ||
       item.implant_type !== episode.implant_type
     ) {
-      errors.push(
-        `Evidence ${item.evidence_id}: episode joint/implant mismatch`
-      );
+      errors.push(`Evidence ${item.evidence_id}: episode joint/implant mismatch`);
     }
   }
 
@@ -153,31 +121,22 @@ function validateBundle(bundle) {
     }
 
     if (framework.status === "deprecated") {
-      errors.push(
-        `Rule ${rule.rule_id}: deprecated framework referenced`
-      );
+      errors.push(`Rule ${rule.rule_id}: deprecated framework referenced`);
     }
 
-    // A rule must reference the exact framework version it was authored for.
     if (rule.framework_version !== framework.framework_version) {
-      errors.push(
-        `Rule ${rule.rule_id}: framework version mismatch`
-      );
+      errors.push(`Rule ${rule.rule_id}: framework version mismatch`);
     }
 
     for (const joint of rule.applicable_joints) {
       if (!framework.applicable_joints.includes(joint)) {
-        errors.push(
-          `Rule ${rule.rule_id}: joint not covered by framework`
-        );
+        errors.push(`Rule ${rule.rule_id}: joint not covered by framework`);
       }
     }
 
     for (const implant of rule.applicable_implant_types) {
       if (!framework.applicable_implant_types.includes(implant)) {
-        errors.push(
-          `Rule ${rule.rule_id}: implant not covered by framework`
-        );
+        errors.push(`Rule ${rule.rule_id}: implant not covered by framework`);
       }
     }
 
@@ -185,28 +144,20 @@ function validateBundle(bundle) {
       const item = evidence.get(evidenceId);
 
       if (!item) {
-        errors.push(
-          `Rule ${rule.rule_id}: evidence ${evidenceId} not found`
-        );
+        errors.push(`Rule ${rule.rule_id}: evidence ${evidenceId} not found`);
         continue;
       }
 
       if (!rule.applicable_joints.includes(item.joint)) {
-        errors.push(
-          `Rule ${rule.rule_id}: evidence joint mismatch`
-        );
+        errors.push(`Rule ${rule.rule_id}: evidence joint mismatch`);
       }
 
       if (!rule.applicable_implant_types.includes(item.implant_type)) {
-        errors.push(
-          `Rule ${rule.rule_id}: evidence implant mismatch`
-        );
+        errors.push(`Rule ${rule.rule_id}: evidence implant mismatch`);
       }
 
       if (!rule.clinical_stage.includes(item.clinical_stage)) {
-        errors.push(
-          `Rule ${rule.rule_id}: evidence clinical stage mismatch`
-        );
+        errors.push(`Rule ${rule.rule_id}: evidence clinical stage mismatch`);
       }
     }
   }
@@ -238,20 +189,19 @@ function validateBundle(bundle) {
         `Classification ${classification.classification_id}: framework not found`
       );
     } else {
+      // Framework version is mandatory and must match exactly.
       if (
-        classification.framework_version &&
+        !classification.framework_version ||
         classification.framework_version !== framework.framework_version
       ) {
         errors.push(
-          `Classification ${classification.classification_id}: framework version mismatch`
+          `Classification ${classification.classification_id}: framework version missing or mismatched`
         );
       }
 
       if (
         !framework.applicable_joints.includes(classification.joint) ||
-        !framework.applicable_implant_types.includes(
-          classification.implant_type
-        )
+        !framework.applicable_implant_types.includes(classification.implant_type)
       ) {
         errors.push(
           `Classification ${classification.classification_id}: framework applicability mismatch`
@@ -306,9 +256,7 @@ function validateBundle(bundle) {
     const framework = frameworks.get(snapshot.framework_id);
 
     if (!framework) {
-      errors.push(
-        `Audit snapshot: framework ${snapshot.framework_id} not found`
-      );
+      errors.push(`Audit snapshot: framework ${snapshot.framework_id} not found`);
     } else {
       if (snapshot.framework_version !== framework.framework_version) {
         errors.push("Audit snapshot: framework version mismatch");
@@ -323,22 +271,16 @@ function validateBundle(bundle) {
       const rule = rules.get(reference.rule_id);
 
       if (!rule) {
-        errors.push(
-          `Audit snapshot: rule ${reference.rule_id} not found`
-        );
+        errors.push(`Audit snapshot: rule ${reference.rule_id} not found`);
         continue;
       }
 
       if (reference.rule_version !== rule.rule_version) {
-        errors.push(
-          `Audit snapshot: rule ${reference.rule_id} version mismatch`
-        );
+        errors.push(`Audit snapshot: rule ${reference.rule_id} version mismatch`);
       }
 
       if (rule.status === "deprecated") {
-        errors.push(
-          `Audit snapshot: deprecated rule ${reference.rule_id} used`
-        );
+        errors.push(`Audit snapshot: deprecated rule ${reference.rule_id} used`);
       }
     }
   }
@@ -351,16 +293,8 @@ function validateBundle(bundle) {
 function createBundle() {
   return {
     episodes: [
-      {
-        episode_id: "EP-1",
-        joint: "knee",
-        implant_type: "TKA"
-      },
-      {
-        episode_id: "EP-2",
-        joint: "hip",
-        implant_type: "THA"
-      }
+      { episode_id: "EP-1", joint: "knee", implant_type: "TKA" },
+      { episode_id: "EP-2", joint: "hip", implant_type: "THA" }
     ],
 
     frameworks: [
@@ -477,14 +411,10 @@ let failed = 0;
 function runTest(name, mutate, shouldPass = false) {
   const bundle = createBundle();
 
-  if (mutate) {
-    mutate(bundle);
-  }
+  if (mutate) mutate(bundle);
 
   const errors = validateBundle(bundle);
-  const success = shouldPass
-    ? errors.length === 0
-    : errors.length > 0;
+  const success = shouldPass ? errors.length === 0 : errors.length > 0;
 
   if (success) {
     passed++;
@@ -601,6 +531,10 @@ runTest("Reject deprecated rule in audit snapshot", b => {
 
 runTest("Reject framework version mismatch", b => {
   b.audit_snapshots[0].framework_version = "9.9.9";
+});
+
+runTest("Reject classification with missing framework version", b => {
+  delete b.classifications[0].framework_version;
 });
 
 runTest("Reject rule version mismatch", b => {
