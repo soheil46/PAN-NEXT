@@ -1,0 +1,171 @@
+{
+"valid": [
+{
+"case": "valid_hip_tha_framework",
+"data": {
+"framework_id": "TEST_HIP_THA",
+"framework_name": "Test Hip PJI Framework",
+"framework_version": "1.0.0",
+"applicable_joints": ["hip"],
+"applicable_implant_types": ["THA"],
+"publication_reference": "Test reference for hip framework",
+"publication_date": "2025-01-15",
+"status": "draft",
+"clinical_approval": {"status": "pending"},
+"software_approval": {"status": "pending"}
+}
+},
+{
+"case": "valid_knee_tka_framework",
+"data": {
+"framework_id": "TEST_KNEE_TKA",
+"framework_name": "Test Knee PJI Framework",
+"framework_version": "1.0.0",
+"applicable_joints": ["knee"],
+"applicable_implant_types": ["TKA"],
+"publication_reference": "Test reference for knee framework",
+"publication_date": "2025-01-15",
+"status": "draft",
+"clinical_approval": {"status": "pending"},
+"software_approval": {"status": "pending"}
+}
+},
+{
+"case": "valid_shoulder_tsa_framework",
+"data": {
+"framework_id": "TEST_SHOULDER_TSA",
+"framework_name": "Test Shoulder TSA Framework",
+"framework_version": "1.0.0",
+"applicable_joints": ["shoulder"],
+"applicable_implant_types": ["TSA"],
+"publication_reference": "Test reference for shoulder TSA framework",
+"publication_date": "2025-01-15",
+"status": "draft",
+"clinical_approval": {"status": "pending"},
+"software_approval": {"status": "pending"}
+}
+},
+{
+"case": "valid_shoulder_rsa_framework",
+"data": {
+"framework_id": "TEST_SHOULDER_RSA",
+"framework_name": "Test Shoulder RSA Framework",
+"framework_version": "1.0.0",
+"applicable_joints": ["shoulder"],
+"applicable_implant_types": ["RSA"],
+"publication_reference": "Test reference for shoulder RSA framework",
+"publication_date": "2025-01-15",
+"status": "draft",
+"clinical_approval": {"status": "pending"},
+"software_approval": {"status": "pending"}
+}
+},
+{
+"case": "valid_draft_with_pending_approvals",
+"data": {
+"framework_id": "TEST_DRAFT_PENDING",
+"framework_name": "Test Draft Framework",
+"framework_version": "0.1.0",
+"applicable_joints": ["hip"],
+"applicable_implant_types": ["THA"],
+"publication_reference": "Test draft reference",
+"publication_date": "2025-02-01",
+"status": "draft",
+"clinical_approval": {"status": "pending"},
+"software_approval": {"status": "pending"}
+}
+}
+],
+"invalid": [
+{
+"case": "invalid_hip_framework_with_rsa",
+"data": {
+"framework_id": "INVALID_HIP_RSA",
+"framework_name": "Invalid Hip RSA Framework",
+"framework_version": "1.0.0",
+"applicable_joints": ["hip"],
+"applicable_implant_types": ["RSA"],
+"publication_reference": "Test invalid joint implant combination",
+"publication_date": "2025-01-15",
+"status": "draft",
+"clinical_approval": {"status": "pending"},
+"software_approval": {"status": "pending"}
+}
+},
+{
+"case": "invalid_knee_framework_with_tha",
+"data": {
+"framework_id": "INVALID_KNEE_THA",
+"framework_name": "Invalid Knee THA Framework",
+"framework_version": "1.0.0",
+"applicable_joints": ["knee"],
+"applicable_implant_types": ["THA"],
+"publication_reference": "Test invalid joint implant combination",
+"publication_date": "2025-01-15",
+"status": "draft",
+"clinical_approval": {"status": "pending"},
+"software_approval": {"status": "pending"}
+}
+},
+{
+"case": "invalid_production_without_clinical_approval",
+"data": {
+"framework_id": "INVALID_NO_CLINICAL_APPROVAL",
+"framework_name": "Production Framework Without Clinical Approval",
+"framework_version": "1.0.0",
+"applicable_joints": ["hip"],
+"applicable_implant_types": ["THA"],
+"publication_reference": "Test missing clinical approval",
+"publication_date": "2025-01-15",
+"status": "production_approved",
+"clinical_approval": {"status": "pending"},
+"software_approval": {"status": "approved"}
+}
+},
+{
+"case": "invalid_production_without_software_approval",
+"data": {
+"framework_id": "INVALID_NO_SOFTWARE_APPROVAL",
+"framework_name": "Production Framework Without Software Approval",
+"framework_version": "1.0.0",
+"applicable_joints": ["hip"],
+"applicable_implant_types": ["THA"],
+"publication_reference": "Test missing software approval",
+"publication_date": "2025-01-15",
+"status": "production_approved",
+"clinical_approval": {"status": "approved"},
+"software_approval": {"status": "pending"}
+}
+},
+{
+"case": "invalid_framework_version",
+"data": {
+"framework_id": "INVALID_VERSION",
+"framework_name": "Invalid Version Framework",
+"framework_version": "version-one",
+"applicable_joints": ["hip"],
+"applicable_implant_types": ["THA"],
+"publication_reference": "Test invalid version",
+"publication_date": "2025-01-15",
+"status": "draft",
+"clinical_approval": {"status": "pending"},
+"software_approval": {"status": "pending"}
+}
+},
+{
+"case": "invalid_publication_date",
+"data": {
+"framework_id": "INVALID_DATE",
+"framework_name": "Invalid Publication Date Framework",
+"framework_version": "1.0.0",
+"applicable_joints": ["hip"],
+"applicable_implant_types": ["THA"],
+"publication_reference": "Test invalid publication date",
+"publication_date": "2025-02-30",
+"status": "draft",
+"clinical_approval": {"status": "pending"},
+"software_approval": {"status": "pending"}
+}
+}
+]
+}
