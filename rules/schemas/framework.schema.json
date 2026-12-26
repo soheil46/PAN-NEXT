@@ -219,6 +219,7 @@
       "then": {
         "properties": {
           "clinical_approval": {
+            "type": "object",
             "properties": {
               "status": {"const": "approved"}
             }
