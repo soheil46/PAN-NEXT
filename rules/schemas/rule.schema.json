@@ -294,6 +294,7 @@
       "if": {
         "properties": {
           "applicable_implant_types": {
+            "type": "array",
             "contains": {"const": "THA"}
           }
         },
@@ -311,6 +312,7 @@
       "if": {
         "properties": {
           "applicable_implant_types": {
+            "type": "array",
             "contains": {"const": "TKA"}
           }
         },
@@ -328,6 +330,7 @@
       "if": {
         "properties": {
           "applicable_implant_types": {
+            "type": "array",
             "contains": {"enum": ["TSA", "RSA"]}
           }
         },
