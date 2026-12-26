@@ -1,6 +1,4 @@
 
-import assert from "node:assert/strict";
-
 function collectConditionEvidenceIds(condition, result = []) {
   if (!condition || typeof condition !== "object") return result;
 
@@ -57,7 +55,6 @@ function validateBundle(bundle) {
     bundle.evidence.map(item => [item.evidence_id, item])
   );
 
-  // Detect duplicate identifiers before relying on Map lookups.
   function checkDuplicates(items, key, label) {
     const seen = new Set();
 
@@ -65,6 +62,7 @@ function validateBundle(bundle) {
       if (seen.has(item[key])) {
         errors.push(`Duplicate ${label}: ${item[key]}`);
       }
+
       seen.add(item[key]);
     }
   }
@@ -79,7 +77,7 @@ function validateBundle(bundle) {
     "classification ID"
   );
 
-  // Validate evidence state semantics.
+  // Evidence state semantics.
   const knownStatuses = [
     "known_positive",
     "known_negative",
@@ -110,6 +108,28 @@ function validateBundle(bundle) {
     ) {
       errors.push(
         `Evidence ${item.evidence_id}: ${item.data_status} must not contain a value`
+      );
+    }
+  }
+
+  // Every evidence item must match its parent episode.
+  // This check is independent of classification usage.
+  for (const item of bundle.evidence) {
+    const episode = episodes.get(item.episode_id);
+
+    if (!episode) {
+      errors.push(
+        `Evidence ${item.evidence_id}: episode ${item.episode_id} not found`
+      );
+      continue;
+    }
+
+    if (
+      item.joint !== episode.joint ||
+      item.implant_type !== episode.implant_type
+    ) {
+      errors.push(
+        `Evidence ${item.evidence_id}: episode joint/implant mismatch`
       );
     }
   }
@@ -455,6 +475,15 @@ console.log("\nPAN Next - Cross-Schema Validation\n");
 
 runTest("Valid linked clinical bundle", null, true);
 
+runTest("Reject evidence with missing episode", b => {
+  b.evidence[0].episode_id = "MISSING-EPISODE";
+});
+
+runTest("Reject evidence with episode joint/implant mismatch", b => {
+  b.evidence[1].joint = "hip";
+  b.evidence[1].implant_type = "THA";
+});
+
 runTest("Reject rule with missing framework", b => {
   b.rules[0].framework_id = "MISSING";
 });
@@ -517,20 +546,20 @@ runTest("Reject known_negative evidence without a value", b => {
   delete b.evidence.find(x => x.evidence_id === "EV-NEGATIVE").value;
 });
 
-// Verify that the three states remain separately represented.
+// Verify that unknown, not_assessed and known_negative remain distinct.
 runTest("Preserve unknown, not_assessed and known_negative states", b => {
   const states = b.evidence
     .filter(x => x.evidence_id.startsWith("EV-"))
     .map(x => x.data_status);
 
-  assert.ok(states.includes("unknown"));
-  assert.ok(states.includes("not_assessed"));
-  assert.ok(states.includes("known_negative"));
-
-  assert.equal(
-    new Set(states).size,
-    states.length
-  );
+  if (
+    !states.includes("unknown") ||
+    !states.includes("not_assessed") ||
+    !states.includes("known_negative") ||
+    new Set(states).size !== states.length
+  ) {
+    throw new Error("Evidence states are not distinct");
+  }
 }, true);
 
 console.log("\n--------------------------------");
