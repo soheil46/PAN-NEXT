@@ -29,8 +29,18 @@ function collectClassificationEvidenceIds(classification) {
     ids.push(...(diagnosis.evidence_against ?? []));
   }
 
+  for (const item of classification.missing_data ?? []) {
+    if (item.evidence_id) {
+      ids.push(item.evidence_id);
+    }
+  }
+
   for (const conflict of classification.conflicts ?? []) {
     ids.push(...(conflict.evidence_ids ?? []));
+  }
+
+  for (const recommendation of classification.investigation_recommendations ?? []) {
+    ids.push(...(recommendation.related_evidence_ids ?? []));
   }
 
   return [...new Set(ids)];
@@ -113,7 +123,6 @@ function validateBundle(bundle) {
   }
 
   // Every evidence item must match its parent episode.
-  // This check is independent of classification usage.
   for (const item of bundle.evidence) {
     const episode = episodes.get(item.episode_id);
 
@@ -141,6 +150,12 @@ function validateBundle(bundle) {
     if (!framework) {
       errors.push(`Rule ${rule.rule_id}: framework not found`);
       continue;
+    }
+
+    if (framework.status === "deprecated") {
+      errors.push(
+        `Rule ${rule.rule_id}: deprecated framework referenced`
+      );
     }
 
     for (const joint of rule.applicable_joints) {
@@ -426,7 +441,9 @@ function createBundle() {
             evidence_against: []
           }
         ],
-        conflicts: []
+        missing_data: [],
+        conflicts: [],
+        investigation_recommendations: []
       }
     ],
 
@@ -488,6 +505,10 @@ runTest("Reject rule with missing framework", b => {
   b.rules[0].framework_id = "MISSING";
 });
 
+runTest("Reject rule referencing deprecated framework", b => {
+  b.frameworks[0].status = "deprecated";
+});
+
 runTest("Reject rule with undefined evidence", b => {
   b.rules[0].condition.all[0].evidence_id = "MISSING";
 });
@@ -513,6 +534,50 @@ runTest("Reject classification evidence joint mismatch", b => {
 runTest("Reject intraoperative evidence in preoperative classification", b => {
   b.evidence[0].clinical_stage = "intraoperative";
 });
+
+runTest("Reject missing_data with undefined evidence reference", b => {
+  b.classifications[0].missing_data = [
+    {
+      evidence_id: "MISSING-EVIDENCE",
+      description: "Test missing data",
+      data_status: "unknown",
+      clinical_relevance: "moderate"
+    }
+  ];
+});
+
+runTest("Reject investigation recommendation with undefined evidence reference", b => {
+  b.classifications[0].investigation_recommendations = [
+    {
+      recommendation_id: "REC-1",
+      description: "Test recommendation",
+      reason: "Test reason",
+      related_evidence_ids: ["MISSING-EVIDENCE"]
+    }
+  ];
+});
+
+runTest("Accept valid missing_data evidence reference", b => {
+  b.classifications[0].missing_data = [
+    {
+      evidence_id: "EV-UNKNOWN",
+      description: "Test missing data",
+      data_status: "unknown",
+      clinical_relevance: "moderate"
+    }
+  ];
+}, true);
+
+runTest("Accept valid investigation recommendation evidence reference", b => {
+  b.classifications[0].investigation_recommendations = [
+    {
+      recommendation_id: "REC-1",
+      description: "Test recommendation",
+      reason: "Test reason",
+      related_evidence_ids: ["EV-1"]
+    }
+  ];
+}, true);
 
 runTest("Reject deprecated framework in active classification", b => {
   b.frameworks[0].status = "deprecated";
