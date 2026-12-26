@@ -122,78 +122,107 @@
   },
   "$defs": {
     "condition": {
-      "oneOf": [
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["all"],
+      "properties": {
+        "all": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/condition" }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["any"],
+      "properties": {
+        "any": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/condition" }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["not"],
+      "properties": {
+        "not": { "$ref": "#/$defs/condition" }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evidence_id", "operator"],
+      "properties": {
+        "evidence_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operator": {
+          "enum": [
+            "equals",
+            "not_equals",
+            "greater_than",
+            "greater_than_or_equal",
+            "less_than",
+            "less_than_or_equal",
+            "contains",
+            "exists",
+            "is_missing"
+          ]
+        },
+        "expected_value": {},
+        "unit": {
+          "type": ["string", "null"]
+        }
+      },
+      "allOf": [
         {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["all"],
-          "properties": {
-            "all": {
-              "type": "array",
-              "minItems": 1,
-              "items": {
-                "$ref": "#/$defs/condition"
+          "if": {
+            "properties": {
+              "operator": {
+                "enum": [
+                  "equals",
+                  "not_equals",
+                  "greater_than",
+                  "greater_than_or_equal",
+                  "less_than",
+                  "less_than_or_equal",
+                  "contains"
+                ]
               }
-            }
+            },
+            "required": ["operator"]
+          },
+          "then": {
+            "required": ["expected_value"]
           }
         },
         {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["any"],
-          "properties": {
-            "any": {
-              "type": "array",
-              "minItems": 1,
-              "items": {
-                "$ref": "#/$defs/condition"
+          "if": {
+            "properties": {
+              "operator": {
+                "enum": ["exists", "is_missing"]
               }
-            }
-          }
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["not"],
-          "properties": {
+            },
+            "required": ["operator"]
+          },
+          "then": {
             "not": {
-              "$ref": "#/$defs/condition"
-            }
-          }
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "evidence_id",
-            "operator"
-          ],
-          "properties": {
-            "evidence_id": {
-              "type": "string",
-              "minLength": 1
-            },
-            "operator": {
-              "enum": [
-                "equals",
-                "not_equals",
-                "greater_than",
-                "greater_than_or_equal",
-                "less_than",
-                "less_than_or_equal",
-                "contains",
-                "exists",
-                "is_missing"
-              ]
-            },
-            "expected_value": {},
-            "unit": {
-              "type": ["string", "null"]
+              "required": ["expected_value"]
             }
           }
         }
       ]
-    },
+    }
+  ]
+},
     "effect": {
       "type": "object",
       "additionalProperties": false,
