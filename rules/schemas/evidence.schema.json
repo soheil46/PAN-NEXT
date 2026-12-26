@@ -192,8 +192,11 @@
         "required": ["data_status"]
       },
       "then": {
-        "required": ["value"]
-      }
+"properties": {
+"value": {}
+},
+"required": ["value"]
+}
     },
     {
       "if": {
