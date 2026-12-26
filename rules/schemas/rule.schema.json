@@ -303,6 +303,7 @@
       "then": {
         "properties": {
           "applicable_joints": {
+            "type": "array",
             "contains": {"const": "hip"}
           }
         }
@@ -321,6 +322,7 @@
       "then": {
         "properties": {
           "applicable_joints": {
+            "type": "array",
             "contains": {"const": "knee"}
           }
         }
@@ -339,6 +341,7 @@
       "then": {
         "properties": {
           "applicable_joints": {
+            "type": "array",
             "contains": {"const": "shoulder"}
           }
         }
