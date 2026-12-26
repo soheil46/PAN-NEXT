@@ -1,0 +1,353 @@
+{
+  "valid": [
+    {
+      "case": "valid_basic_evidence_condition",
+      "data": {
+        "rule_id": "TEST_BASIC_RULE",
+        "rule_name": "Test Basic Evidence Rule",
+        "rule_version": "1.0.0",
+        "framework_id": "TEST_HIP_THA",
+        "applicable_joints": ["hip"],
+        "applicable_implant_types": ["THA"],
+        "clinical_stage": ["preoperative"],
+        "rule_domain": "infection",
+        "condition": {
+          "evidence_id": "TEST_EVIDENCE_001",
+          "operator": "equals",
+          "expected_value": "test_value"
+        },
+        "effect": {
+          "effect_type": "supports",
+          "target_id": "TEST_CLASSIFICATION",
+          "description": "Test-only effect"
+        },
+        "source_ids": ["TEST_SOURCE_001"],
+        "status": "draft",
+        "clinical_approval": {"status": "pending"},
+        "software_approval": {"status": "pending"}
+      }
+    },
+    {
+      "case": "valid_exists_condition",
+      "data": {
+        "rule_id": "TEST_EXISTS_RULE",
+        "rule_name": "Test Evidence Exists Rule",
+        "rule_version": "1.0.0",
+        "framework_id": "TEST_KNEE_TKA",
+        "applicable_joints": ["knee"],
+        "applicable_implant_types": ["TKA"],
+        "clinical_stage": ["preoperative"],
+        "rule_domain": "infection",
+        "condition": {
+          "evidence_id": "TEST_EVIDENCE_002",
+          "operator": "exists"
+        },
+        "effect": {
+          "effect_type": "requires_data",
+          "target_id": "TEST_DATA_REQUIREMENT"
+        },
+        "source_ids": ["TEST_SOURCE_002"],
+        "status": "draft",
+        "clinical_approval": {"status": "pending"},
+        "software_approval": {"status": "pending"}
+      }
+    },
+    {
+      "case": "valid_nested_all_any_condition",
+      "data": {
+        "rule_id": "TEST_NESTED_RULE",
+        "rule_name": "Test Nested Logical Rule",
+        "rule_version": "1.0.0",
+        "framework_id": "TEST_SHOULDER_TSA",
+        "applicable_joints": ["shoulder"],
+        "applicable_implant_types": ["TSA"],
+        "clinical_stage": ["preoperative", "intraoperative"],
+        "rule_domain": "infection",
+        "condition": {
+          "all": [
+            {
+              "evidence_id": "TEST_EVIDENCE_003",
+              "operator": "equals",
+              "expected_value": "value_a"
+            },
+            {
+              "any": [
+                {
+                  "evidence_id": "TEST_EVIDENCE_004",
+                  "operator": "exists"
+                },
+                {
+                  "evidence_id": "TEST_EVIDENCE_005",
+                  "operator": "not_equals",
+                  "expected_value": "value_b"
+                }
+              ]
+            }
+          ]
+        },
+        "effect": {
+          "effect_type": "informational",
+          "target_id": "TEST_INFORMATION"
+        },
+        "source_ids": ["TEST_SOURCE_003"],
+        "status": "draft",
+        "clinical_approval": {"status": "pending"},
+        "software_approval": {"status": "pending"}
+      }
+    },
+    {
+      "case": "valid_not_condition",
+      "data": {
+        "rule_id": "TEST_NOT_RULE",
+        "rule_name": "Test NOT Logical Rule",
+        "rule_version": "1.0.0",
+        "framework_id": "TEST_SHOULDER_RSA",
+        "applicable_joints": ["shoulder"],
+        "applicable_implant_types": ["RSA"],
+        "clinical_stage": ["intraoperative"],
+        "rule_domain": "mechanical",
+        "condition": {
+          "not": {
+            "evidence_id": "TEST_EVIDENCE_006",
+            "operator": "is_missing"
+          }
+        },
+        "effect": {
+          "effect_type": "raises_alert",
+          "target_id": "TEST_ALERT",
+          "severity": "informational"
+        },
+        "source_ids": ["TEST_SOURCE_004"],
+        "status": "draft",
+        "clinical_approval": {"status": "pending"},
+        "software_approval": {"status": "pending"}
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "case": "invalid_missing_rule_id",
+      "data": {
+        "rule_name": "Missing Rule Identifier",
+        "rule_version": "1.0.0",
+        "framework_id": "TEST_HIP_THA",
+        "applicable_joints": ["hip"],
+        "applicable_implant_types": ["THA"],
+        "clinical_stage": ["preoperative"],
+        "rule_domain": "infection",
+        "condition": {
+          "evidence_id": "TEST_EVIDENCE_007",
+          "operator": "exists"
+        },
+        "effect": {
+          "effect_type": "supports",
+          "target_id": "TEST_TARGET"
+        },
+        "source_ids": ["TEST_SOURCE_005"],
+        "status": "draft",
+        "clinical_approval": {"status": "pending"},
+        "software_approval": {"status": "pending"}
+      }
+    },
+    {
+      "case": "invalid_missing_evidence_id",
+      "data": {
+        "rule_id": "INVALID_MISSING_EVIDENCE",
+        "rule_name": "Missing Evidence Identifier",
+        "rule_version": "1.0.0",
+        "framework_id": "TEST_HIP_THA",
+        "applicable_joints": ["hip"],
+        "applicable_implant_types": ["THA"],
+        "clinical_stage": ["preoperative"],
+        "rule_domain": "infection",
+        "condition": {
+          "operator": "exists"
+        },
+        "effect": {
+          "effect_type": "supports",
+          "target_id": "TEST_TARGET"
+        },
+        "source_ids": ["TEST_SOURCE_006"],
+        "status": "draft",
+        "clinical_approval": {"status": "pending"},
+        "software_approval": {"status": "pending"}
+      }
+    },
+    {
+      "case": "invalid_comparison_without_expected_value",
+      "data": {
+        "rule_id": "INVALID_NO_EXPECTED_VALUE",
+        "rule_name": "Comparison Without Expected Value",
+        "rule_version": "1.0.0",
+        "framework_id": "TEST_HIP_THA",
+        "applicable_joints": ["hip"],
+        "applicable_implant_types": ["THA"],
+        "clinical_stage": ["preoperative"],
+        "rule_domain": "infection",
+        "condition": {
+          "evidence_id": "TEST_EVIDENCE_008",
+          "operator": "greater_than"
+        },
+        "effect": {
+          "effect_type": "supports",
+          "target_id": "TEST_TARGET"
+        },
+        "source_ids": ["TEST_SOURCE_007"],
+        "status": "draft",
+        "clinical_approval": {"status": "pending"},
+        "software_approval": {"status": "pending"}
+      }
+    },
+    {
+      "case": "invalid_joint_implant_combination",
+      "data": {
+        "rule_id": "INVALID_JOINT_IMPLANT",
+        "rule_name": "Invalid Joint Implant Combination",
+        "rule_version": "1.0.0",
+        "framework_id": "TEST_HIP_THA",
+        "applicable_joints": ["elbow"],
+        "applicable_implant_types": ["THA"],
+        "clinical_stage": ["preoperative"],
+        "rule_domain": "infection",
+        "condition": {
+          "evidence_id": "TEST_EVIDENCE_009",
+          "operator": "exists"
+        },
+        "effect": {
+          "effect_type": "supports",
+          "target_id": "TEST_TARGET"
+        },
+        "source_ids": ["TEST_SOURCE_008"],
+        "status": "draft",
+        "clinical_approval": {"status": "pending"},
+        "software_approval": {"status": "pending"}
+      }
+    },
+    {
+      "case": "invalid_implant_type",
+      "data": {
+        "rule_id": "INVALID_IMPLANT_TYPE",
+        "rule_name": "Invalid Implant Type",
+        "rule_version": "1.0.0",
+        "framework_id": "TEST_KNEE_TKA",
+        "applicable_joints": ["knee"],
+        "applicable_implant_types": ["UKA"],
+        "clinical_stage": ["preoperative"],
+        "rule_domain": "infection",
+        "condition": {
+          "evidence_id": "TEST_EVIDENCE_010",
+          "operator": "exists"
+        },
+        "effect": {
+          "effect_type": "supports",
+          "target_id": "TEST_TARGET"
+        },
+        "source_ids": ["TEST_SOURCE_009"],
+        "status": "draft",
+        "clinical_approval": {"status": "pending"},
+        "software_approval": {"status": "pending"}
+      }
+    },
+    {
+      "case": "invalid_production_without_clinical_approval",
+      "data": {
+        "rule_id": "INVALID_NO_CLINICAL_APPROVAL",
+        "rule_name": "Production Rule Without Clinical Approval",
+        "rule_version": "1.0.0",
+        "framework_id": "TEST_HIP_THA",
+        "applicable_joints": ["hip"],
+        "applicable_implant_types": ["THA"],
+        "clinical_stage": ["preoperative"],
+        "rule_domain": "infection",
+        "condition": {
+          "evidence_id": "TEST_EVIDENCE_011",
+          "operator": "exists"
+        },
+        "effect": {
+          "effect_type": "supports",
+          "target_id": "TEST_TARGET"
+        },
+        "source_ids": ["TEST_SOURCE_010"],
+        "status": "clinically_approved",
+        "clinical_approval": {"status": "pending"},
+        "software_approval": {"status": "pending"}
+      }
+    },
+    {
+      "case": "invalid_production_without_software_approval",
+      "data": {
+        "rule_id": "INVALID_NO_SOFTWARE_APPROVAL",
+        "rule_name": "Production Rule Without Software Approval",
+        "rule_version": "1.0.0",
+        "framework_id": "TEST_HIP_THA",
+        "applicable_joints": ["hip"],
+        "applicable_implant_types": ["THA"],
+        "clinical_stage": ["preoperative"],
+        "rule_domain": "infection",
+        "condition": {
+          "evidence_id": "TEST_EVIDENCE_012",
+          "operator": "exists"
+        },
+        "effect": {
+          "effect_type": "supports",
+          "target_id": "TEST_TARGET"
+        },
+        "source_ids": ["TEST_SOURCE_011"],
+        "status": "production_approved",
+        "clinical_approval": {"status": "approved"},
+        "software_approval": {"status": "pending"}
+      }
+    },
+    {
+      "case": "invalid_clinical_stage",
+      "data": {
+        "rule_id": "INVALID_CLINICAL_STAGE",
+        "rule_name": "Invalid Clinical Stage",
+        "rule_version": "1.0.0",
+        "framework_id": "TEST_HIP_THA",
+        "applicable_joints": ["hip"],
+        "applicable_implant_types": ["THA"],
+        "clinical_stage": ["postoperative"],
+        "rule_domain": "infection",
+        "condition": {
+          "evidence_id": "TEST_EVIDENCE_013",
+          "operator": "exists"
+        },
+        "effect": {
+          "effect_type": "supports",
+          "target_id": "TEST_TARGET"
+        },
+        "source_ids": ["TEST_SOURCE_012"],
+        "status": "draft",
+        "clinical_approval": {"status": "pending"},
+        "software_approval": {"status": "pending"}
+      }
+    },
+    {
+      "case": "invalid_unsupported_operator",
+      "data": {
+        "rule_id": "INVALID_OPERATOR",
+        "rule_name": "Unsupported Condition Operator",
+        "rule_version": "1.0.0",
+        "framework_id": "TEST_HIP_THA",
+        "applicable_joints": ["hip"],
+        "applicable_implant_types": ["THA"],
+        "clinical_stage": ["preoperative"],
+        "rule_domain": "infection",
+        "condition": {
+          "evidence_id": "TEST_EVIDENCE_014",
+          "operator": "approximately_equals",
+          "expected_value": "test_value"
+        },
+        "effect": {
+          "effect_type": "supports",
+          "target_id": "TEST_TARGET"
+        },
+        "source_ids": ["TEST_SOURCE_013"],
+        "status": "draft",
+        "clinical_approval": {"status": "pending"},
+        "software_approval": {"status": "pending"}
+      }
+    }
+  ]
+}
