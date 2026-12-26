@@ -1,0 +1,356 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pan-next.org/schemas/rule.schema.json",
+  "title": "PAN Next Diagnostic Rule",
+  "description": "Schema for traceable, versioned diagnostic rules used by the PAN Next evidence engine.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "rule_id",
+    "rule_name",
+    "rule_version",
+    "framework_id",
+    "applicable_joints",
+    "applicable_implant_types",
+    "clinical_stage",
+    "rule_domain",
+    "condition",
+    "effect",
+    "source_ids",
+    "status",
+    "clinical_approval",
+    "software_approval"
+  ],
+  "properties": {
+    "rule_id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9_]+$"
+    },
+    "rule_name": {
+      "type": "string",
+      "minLength": 3
+    },
+    "rule_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "framework_id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9_]+$"
+    },
+    "applicable_joints": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": ["hip", "knee", "shoulder"]
+      }
+    },
+    "applicable_implant_types": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": ["THA", "TKA", "TSA", "RSA"]
+      }
+    },
+    "clinical_stage": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": ["preoperative", "intraoperative"]
+      }
+    },
+    "rule_domain": {
+      "enum": [
+        "infection",
+        "mechanical",
+        "instability",
+        "loosening",
+        "wear",
+        "fracture",
+        "soft_tissue",
+        "other"
+      ]
+    },
+    "condition": {
+      "$ref": "#/$defs/condition"
+    },
+    "effect": {
+      "$ref": "#/$defs/effect"
+    },
+    "priority": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "source_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "source_verified",
+        "clinical_review",
+        "clinically_approved",
+        "implementation_review",
+        "production_approved",
+        "deprecated"
+      ]
+    },
+    "clinical_approval": {
+      "$ref": "#/$defs/approval"
+    },
+    "software_approval": {
+      "$ref": "#/$defs/approval"
+    },
+    "supersedes_rule_id": {
+      "type": ["string", "null"]
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "condition": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["all"],
+          "properties": {
+            "all": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["any"],
+          "properties": {
+            "any": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["not"],
+          "properties": {
+            "not": {
+              "$ref": "#/$defs/condition"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "evidence_id",
+            "operator"
+          ],
+          "properties": {
+            "evidence_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "operator": {
+              "enum": [
+                "equals",
+                "not_equals",
+                "greater_than",
+                "greater_than_or_equal",
+                "less_than",
+                "less_than_or_equal",
+                "contains",
+                "exists",
+                "is_missing"
+              ]
+            },
+            "expected_value": {},
+            "unit": {
+              "type": ["string", "null"]
+            }
+          }
+        }
+      ]
+    },
+    "effect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "effect_type",
+        "target_id"
+      ],
+      "properties": {
+        "effect_type": {
+          "enum": [
+            "supports",
+            "opposes",
+            "requires_data",
+            "triggers_investigation",
+            "raises_alert",
+            "informational"
+          ]
+        },
+        "target_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "informational",
+            "low",
+            "moderate",
+            "high",
+            "critical"
+          ]
+        }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {
+          "enum": [
+            "pending",
+            "approved",
+            "rejected",
+            "not_required"
+          ]
+        },
+        "reviewer": {
+          "type": ["string", "null"]
+        },
+        "approval_date": {
+          "type": ["string", "null"],
+          "format": "date",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "approved_version": {
+          "type": ["string", "null"]
+        },
+        "comments": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "applicable_implant_types": {
+            "contains": {"const": "THA"}
+          }
+        },
+        "required": ["applicable_implant_types"]
+      },
+      "then": {
+        "properties": {
+          "applicable_joints": {
+            "contains": {"const": "hip"}
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "applicable_implant_types": {
+            "contains": {"const": "TKA"}
+          }
+        },
+        "required": ["applicable_implant_types"]
+      },
+      "then": {
+        "properties": {
+          "applicable_joints": {
+            "contains": {"const": "knee"}
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "applicable_implant_types": {
+            "contains": {"enum": ["TSA", "RSA"]}
+          }
+        },
+        "required": ["applicable_implant_types"]
+      },
+      "then": {
+        "properties": {
+          "applicable_joints": {
+            "contains": {"const": "shoulder"}
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "clinically_approved",
+              "implementation_review",
+              "production_approved"
+            ]
+          }
+        },
+        "required": ["status"]
+      },
+      "then": {
+        "properties": {
+          "clinical_approval": {
+            "properties": {
+              "status": {"const": "approved"}
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {"const": "production_approved"}
+        },
+        "required": ["status"]
+      },
+      "then": {
+        "properties": {
+          "software_approval": {
+            "properties": {
+              "status": {"const": "approved"}
+            }
+          }
+        }
+      }
+    }
+  ]
+}
