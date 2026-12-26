@@ -1,3 +1,4 @@
+
 {
   "name": "pan-next",
   "version": "4.0.0",
@@ -7,7 +8,8 @@
   "scripts": {
     "validate:schemas": "node scripts/validate-schemas.mjs",
     "validate:fixtures": "node scripts/validate-fixtures.mjs",
-    "test": "npm run validate:schemas && npm run validate:fixtures"
+    "validate:cross-schema": "node tests/validate-cross-schema.mjs",
+    "test": "npm run validate:schemas && npm run validate:fixtures && npm run validate:cross-schema"
   },
   "devDependencies": {
     "ajv": "^8.17.1",
