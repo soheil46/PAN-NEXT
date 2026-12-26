@@ -1,3 +1,4 @@
+
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://pan-next.org/schemas/rule.schema.json",
@@ -10,6 +11,7 @@
     "rule_name",
     "rule_version",
     "framework_id",
+    "framework_version",
     "applicable_joints",
     "applicable_implant_types",
     "clinical_stage",
@@ -37,6 +39,10 @@
     "framework_id": {
       "type": "string",
       "pattern": "^[A-Z0-9_]+$"
+    },
+    "framework_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
     },
     "applicable_joints": {
       "type": "array",
@@ -122,112 +128,116 @@
   },
   "$defs": {
     "condition": {
-  "oneOf": [
-    {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["all"],
-      "properties": {
-        "all": {
-          "type": "array",
-          "minItems": 1,
-          "items": { "$ref": "#/$defs/condition" }
-        }
-      }
-    },
-    {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["any"],
-      "properties": {
-        "any": {
-          "type": "array",
-          "minItems": 1,
-          "items": { "$ref": "#/$defs/condition" }
-        }
-      }
-    },
-    {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["not"],
-      "properties": {
-        "not": { "$ref": "#/$defs/condition" }
-      }
-    },
-    {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["evidence_id", "operator"],
-      "properties": {
-        "evidence_id": {
-          "type": "string",
-          "minLength": 1
-        },
-        "operator": {
-          "enum": [
-            "equals",
-            "not_equals",
-            "greater_than",
-            "greater_than_or_equal",
-            "less_than",
-            "less_than_or_equal",
-            "contains",
-            "exists",
-            "is_missing"
-          ]
-        },
-        "expected_value": {},
-        "unit": {
-          "type": ["string", "null"]
-        }
-      },
-      "allOf": [
+      "oneOf": [
         {
-          "if": {
-            "properties": {
-              "operator": {
-                "enum": [
-                  "equals",
-                  "not_equals",
-                  "greater_than",
-                  "greater_than_or_equal",
-                  "less_than",
-                  "less_than_or_equal",
-                  "contains"
-                ]
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["all"],
+          "properties": {
+            "all": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/condition"
               }
-            },
-            "required": ["operator"]
-          },
-          
-"then": {
-  "properties": {
-    "expected_value": {}
-  },
-  "required": ["expected_value"]
-}
-
-        },
-        {
-          "if": {
-            "properties": {
-              "operator": {
-                "enum": ["exists", "is_missing"]
-              }
-            },
-            "required": ["operator"]
-          },
-          "then": {
-            "not": {
-              "required": ["expected_value"]
             }
           }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["any"],
+          "properties": {
+            "any": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["not"],
+          "properties": {
+            "not": {
+              "$ref": "#/$defs/condition"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["evidence_id", "operator"],
+          "properties": {
+            "evidence_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "operator": {
+              "enum": [
+                "equals",
+                "not_equals",
+                "greater_than",
+                "greater_than_or_equal",
+                "less_than",
+                "less_than_or_equal",
+                "contains",
+                "exists",
+                "is_missing"
+              ]
+            },
+            "expected_value": {},
+            "unit": {
+              "type": ["string", "null"]
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "operator": {
+                    "enum": [
+                      "equals",
+                      "not_equals",
+                      "greater_than",
+                      "greater_than_or_equal",
+                      "less_than",
+                      "less_than_or_equal",
+                      "contains"
+                    ]
+                  }
+                },
+                "required": ["operator"]
+              },
+              "then": {
+                "properties": {
+                  "expected_value": {}
+                },
+                "required": ["expected_value"]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "operator": {
+                    "enum": ["exists", "is_missing"]
+                  }
+                },
+                "required": ["operator"]
+              },
+              "then": {
+                "not": {
+                  "required": ["expected_value"]
+                }
+              }
+            }
+          ]
         }
       ]
-    }
-  ]
-},
+    },
     "effect": {
       "type": "object",
       "additionalProperties": false,
@@ -300,7 +310,9 @@
         "properties": {
           "applicable_implant_types": {
             "type": "array",
-            "contains": {"const": "THA"}
+            "contains": {
+              "const": "THA"
+            }
           }
         },
         "required": ["applicable_implant_types"]
@@ -309,7 +321,9 @@
         "properties": {
           "applicable_joints": {
             "type": "array",
-            "contains": {"const": "hip"}
+            "contains": {
+              "const": "hip"
+            }
           }
         }
       }
@@ -319,7 +333,9 @@
         "properties": {
           "applicable_implant_types": {
             "type": "array",
-            "contains": {"const": "TKA"}
+            "contains": {
+              "const": "TKA"
+            }
           }
         },
         "required": ["applicable_implant_types"]
@@ -328,7 +344,9 @@
         "properties": {
           "applicable_joints": {
             "type": "array",
-            "contains": {"const": "knee"}
+            "contains": {
+              "const": "knee"
+            }
           }
         }
       }
@@ -338,7 +356,9 @@
         "properties": {
           "applicable_implant_types": {
             "type": "array",
-            "contains": {"enum": ["TSA", "RSA"]}
+            "contains": {
+              "enum": ["TSA", "RSA"]
+            }
           }
         },
         "required": ["applicable_implant_types"]
@@ -347,7 +367,9 @@
         "properties": {
           "applicable_joints": {
             "type": "array",
-            "contains": {"const": "shoulder"}
+            "contains": {
+              "const": "shoulder"
+            }
           }
         }
       }
@@ -370,7 +392,9 @@
           "clinical_approval": {
             "type": "object",
             "properties": {
-              "status": {"const": "approved"}
+              "status": {
+                "const": "approved"
+              }
             }
           }
         }
@@ -379,7 +403,9 @@
     {
       "if": {
         "properties": {
-          "status": {"const": "production_approved"}
+          "status": {
+            "const": "production_approved"
+          }
         },
         "required": ["status"]
       },
@@ -388,7 +414,9 @@
           "software_approval": {
             "type": "object",
             "properties": {
-              "status": {"const": "approved"}
+              "status": {
+                "const": "approved"
+              }
             }
           }
         }
