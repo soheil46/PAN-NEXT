@@ -1,0 +1,15 @@
+{
+  "name": "pan-next",
+  "version": "4.0.0",
+  "private": true,
+  "description": "Painful Arthroplasty Navigator - Clinical Decision Support Platform",
+  "type": "module",
+  "scripts": {
+    "validate:schemas": "node scripts/validate-schemas.mjs",
+    "test": "npm run validate:schemas"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1"
+  }
+}
