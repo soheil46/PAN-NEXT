@@ -1,0 +1,128 @@
+{
+"$schema": "https://json-schema.org/draft/2020-12/schema",
+"$id": "https://pan-next.org/schemas/framework.schema.json",
+"title": "PAN Next Diagnostic Framework",
+"description": "Schema for versioned, joint-specific PJI diagnostic frameworks.",
+"type": "object",
+"additionalProperties": false,
+"required": [
+"framework_id",
+"framework_name",
+"framework_version",
+"applicable_joints",
+"applicable_implant_types",
+"publication_reference",
+"publication_date",
+"status",
+"clinical_approval",
+"software_approval"
+],
+"properties": {
+"framework_id": {
+"type": "string",
+"pattern": "^[A-Z0-9_]+$"
+},
+"framework_name": {
+"type": "string",
+"minLength": 3
+},
+"framework_version": {
+"type": "string",
+"pattern": "^\d+\.\d+\.\d+$"
+},
+"applicable_joints": {
+"type": "array",
+"minItems": 1,
+"uniqueItems": true,
+"items": {
+"enum": ["hip", "knee", "shoulder"]
+}
+},
+"applicable_implant_types": {
+"type": "array",
+"minItems": 1,
+"uniqueItems": true,
+"items": {
+"enum": ["THA", "TKA", "TSA", "RSA"]
+}
+},
+"publication_reference": {
+"type": "string",
+"minLength": 5
+},
+"publication_date": {
+"type": "string",
+"format": "date"
+},
+"effective_date": {
+"type": ["string", "null"],
+"format": "date"
+},
+"source_ids": {
+"type": "array",
+"uniqueItems": true,
+"items": {
+"type": "string",
+"minLength": 1
+}
+},
+"status": {
+"enum": [
+"draft",
+"source_verified",
+"clinical_review",
+"clinically_approved",
+"implementation_review",
+"production_approved",
+"deprecated"
+]
+},
+"clinical_approval": {
+"$ref": "#/$defs/approval"
+},
+"software_approval": {
+"$ref": "#/$defs/approval"
+},
+"supersedes_framework_id": {
+"type": ["string", "null"]
+},
+"notes": {
+"type": "array",
+"items": {
+"type": "string"
+}
+}
+},
+"$defs": {
+"approval": {
+"type": "object",
+"additionalProperties": false,
+"required": [
+"status"
+],
+"properties": {
+"status": {
+"enum": [
+"pending",
+"approved",
+"rejected",
+"not_required"
+]
+},
+"reviewer": {
+"type": ["string", "null"]
+},
+"approval_date": {
+"type": ["string", "null"],
+"format": "date"
+},
+"approved_version": {
+"type": ["string", "null"]
+},
+"comments": {
+"type": "string"
+}
+}
+}
+}
+}
