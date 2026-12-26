@@ -381,6 +381,7 @@
       "then": {
         "properties": {
           "software_approval": {
+            "type": "object",
             "properties": {
               "status": {"const": "approved"}
             }
