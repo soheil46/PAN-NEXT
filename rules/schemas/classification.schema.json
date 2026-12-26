@@ -256,8 +256,7 @@
         }
       }
     },
-    "surgeon_decision": {
-      "type": "object",
+    "surgeon_decision": {"type": "object",
       "additionalProperties": false,
       "required": [
         "decision_status"
@@ -357,7 +356,7 @@
       },
       "then": {
         "properties": {
-          "surgeon_decision": {
+          "surgeon_decision": {"type": "object",
             "properties": {
               "decision_status": {
                 "const": "accepted"
