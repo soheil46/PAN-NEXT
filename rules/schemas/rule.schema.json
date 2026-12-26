@@ -200,9 +200,14 @@
             },
             "required": ["operator"]
           },
-          "then": {
-            "required": ["expected_value"]
-          }
+          
+"then": {
+  "properties": {
+    "expected_value": {}
+  },
+  "required": ["expected_value"]
+}
+
         },
         {
           "if": {
