@@ -1,0 +1,237 @@
+{
+"valid": [
+{
+"case": "valid_positive_laboratory_evidence",
+"data": {
+"evidence_id": "TEST_CRP_POSITIVE",
+"evidence_type": "laboratory",
+"clinical_domain": "infection",
+"data_status": "known_positive",
+"value": "elevated",
+"clinical_stage": "preoperative",
+"joint": "knee",
+"implant_type": "TKA",
+"source": {
+"source_type": "laboratory_report",
+"source_reference": "TEST_LAB_001",
+"verification_status": "verified"
+},
+"recorded_at": "2026-12-26T08:00:00Z"
+}
+},
+{
+"case": "valid_negative_microbiology",
+"data": {
+"evidence_id": "TEST_CULTURE_NEGATIVE",
+"evidence_type": "microbiology",
+"clinical_domain": "infection",
+"data_status": "known_negative",
+"value": "no_growth",
+"clinical_stage": "preoperative",
+"joint": "hip",
+"implant_type": "THA",
+"specimen": "synovial_fluid",
+"collection_method": "joint_aspiration",
+"source": {
+"source_type": "microbiology_report",
+"source_reference": "TEST_MICRO_001",
+"verification_status": "verified"
+},
+"recorded_at": "2026-12-26T08:00:00Z"
+}
+},
+{
+"case": "valid_numeric_laboratory_value",
+"data": {
+"evidence_id": "TEST_ESR_VALUE",
+"evidence_type": "laboratory",
+"clinical_domain": "infection",
+"data_status": "known_value",
+"value": 35,
+"unit": "mm/hr",
+"reference_range": "0-20",
+"clinical_stage": "preoperative",
+"joint": "knee",
+"implant_type": "TKA",
+"source": {
+"source_type": "laboratory_report",
+"source_reference": "TEST_LAB_002",
+"verification_status": "verified"
+},
+"recorded_at": "2026-12-26T08:00:00Z"
+}
+},
+{
+"case": "valid_unknown_evidence",
+"data": {
+"evidence_id": "TEST_UNKNOWN",
+"evidence_type": "imaging",
+"clinical_domain": "loosening",
+"data_status": "unknown",
+"value": null,
+"clinical_stage": "preoperative",
+"joint": "hip",
+"implant_type": "THA",
+"source": {
+"source_type": "manual_entry",
+"source_reference": "TEST_ENTRY_001",
+"verification_status": "not_available"
+},
+"recorded_at": "2026-12-26T08:00:00Z"
+}
+},
+{
+"case": "valid_not_assessed_evidence",
+"data": {
+"evidence_id": "TEST_NOT_ASSESSED",
+"evidence_type": "clinical_finding",
+"clinical_domain": "instability",
+"data_status": "not_assessed",
+"value": null,
+"clinical_stage": "preoperative",
+"joint": "knee",
+"implant_type": "TKA",
+"source": {
+"source_type": "manual_entry",
+"source_reference": "TEST_ENTRY_002",
+"verification_status": "not_available"
+},
+"recorded_at": "2026-12-26T08:00:00Z"
+}
+},
+{
+"case": "valid_pending_microbiology",
+"data": {
+"evidence_id": "TEST_CULTURE_PENDING",
+"evidence_type": "microbiology",
+"clinical_domain": "infection",
+"data_status": "pending",
+"value": null,
+"clinical_stage": "preoperative",
+"joint": "shoulder",
+"implant_type": "RSA",
+"specimen": "periprosthetic_tissue",
+"collection_method": "operative_sampling",
+"source": {
+"source_type": "microbiology_report",
+"source_reference": "TEST_MICRO_002",
+"verification_status": "unverified"
+},
+"recorded_at": "2026-12-26T08:00:00Z"
+}
+},
+{
+"case": "valid_intraoperative_finding",
+"data": {
+"evidence_id": "TEST_OPERATIVE_FINDING",
+"evidence_type": "operative_finding",
+"clinical_domain": "infection",
+"data_status": "known_positive",
+"value": "purulent_material_observed",
+"clinical_stage": "intraoperative",
+"joint": "shoulder",
+"implant_type": "TSA",
+"source": {
+"source_type": "operative_note",
+"source_reference": "TEST_OP_NOTE_001",
+"verification_status": "verified"
+},
+"recorded_at": "2026-12-26T08:00:00Z"
+}
+}
+],
+"invalid": [
+{
+"case": "invalid_known_value_without_value",
+"data": {
+"evidence_id": "INVALID_NO_VALUE",
+"evidence_type": "laboratory",
+"clinical_domain": "infection",
+"data_status": "known_value",
+"clinical_stage": "preoperative",
+"source": {
+"source_type": "laboratory_report",
+"source_reference": "TEST_LAB_003"
+},
+"recorded_at": "2026-12-26T08:00:00Z"
+}
+},
+{
+"case": "invalid_unknown_with_non_null_value",
+"data": {
+"evidence_id": "INVALID_UNKNOWN_VALUE",
+"evidence_type": "imaging",
+"clinical_domain": "loosening",
+"data_status": "unknown",
+"value": "loose",
+"clinical_stage": "preoperative",
+"source": {
+"source_type": "imaging_report",
+"source_reference": "TEST_IMG_001"
+},
+"recorded_at": "2026-12-26T08:00:00Z"
+}
+},
+{
+"case": "invalid_intraoperative_clinical_exam",
+"data": {
+"evidence_id": "INVALID_INTRAOP_EXAM",
+"evidence_type": "clinical_finding",
+"clinical_domain": "instability",
+"data_status": "known_positive",
+"value": "instability",
+"clinical_stage": "intraoperative",
+"source": {
+"source_type": "clinical_examination",
+"source_reference": "TEST_EXAM_001"
+},
+"recorded_at": "2026-12-26T08:00:00Z"
+}
+},
+{
+"case": "invalid_microbiology_missing_specimen",
+"data": {
+"evidence_id": "INVALID_MICRO_SPECIMEN",
+"evidence_type": "microbiology",
+"clinical_domain": "infection",
+"data_status": "known_negative",
+"value": "no_growth",
+"collection_method": "joint_aspiration",
+"clinical_stage": "preoperative",
+"source": {
+"source_type": "microbiology_report",
+"source_reference": "TEST_MICRO_003"
+},
+"recorded_at": "2026-12-26T08:00:00Z"
+}
+},
+{
+"case": "invalid_missing_source",
+"data": {
+"evidence_id": "INVALID_NO_SOURCE",
+"evidence_type": "laboratory",
+"clinical_domain": "infection",
+"data_status": "known_positive",
+"value": "elevated",
+"clinical_stage": "preoperative",
+"recorded_at": "2026-12-26T08:00:00Z"
+}
+},
+{
+"case": "invalid_recorded_at_format",
+"data": {
+"evidence_id": "INVALID_DATE_TIME",
+"evidence_type": "laboratory",
+"clinical_domain": "infection",
+"data_status": "known_positive",
+"value": "elevated",
+"clinical_stage": "preoperative",
+"source": {
+"source_type": "laboratory_report",
+"source_reference": "TEST_LAB_004"
+},
+"recorded_at": "26-12-2026"
+}
+}
+]
+}
