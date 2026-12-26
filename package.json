@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "validate:schemas": "node scripts/validate-schemas.mjs",
-    "test": "npm run validate:schemas"
+    "validate:fixtures": "node scripts/validate-fixtures.mjs",
+    "test": "npm run validate:schemas && npm run validate:fixtures"
   },
   "devDependencies": {
     "ajv": "^8.17.1",
