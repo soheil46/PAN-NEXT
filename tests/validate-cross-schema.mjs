@@ -158,6 +158,13 @@ function validateBundle(bundle) {
       );
     }
 
+    // A rule must reference the exact framework version it was authored for.
+    if (rule.framework_version !== framework.framework_version) {
+      errors.push(
+        `Rule ${rule.rule_id}: framework version mismatch`
+      );
+    }
+
     for (const joint of rule.applicable_joints) {
       if (!framework.applicable_joints.includes(joint)) {
         errors.push(
@@ -371,6 +378,7 @@ function createBundle() {
         rule_id: "RULE-1",
         rule_version: "1.2.0",
         framework_id: "FW-KNEE",
+        framework_version: "1.0.0",
         applicable_joints: ["knee"],
         applicable_implant_types: ["TKA"],
         clinical_stage: ["preoperative"],
@@ -507,6 +515,10 @@ runTest("Reject rule with missing framework", b => {
 
 runTest("Reject rule referencing deprecated framework", b => {
   b.frameworks[0].status = "deprecated";
+});
+
+runTest("Reject rule with mismatched framework version", b => {
+  b.rules[0].framework_version = "9.9.9";
 });
 
 runTest("Reject rule with undefined evidence", b => {
